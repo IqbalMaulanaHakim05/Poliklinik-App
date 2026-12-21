@@ -10,8 +10,15 @@ class DetailPeriksa extends Model
 
     protected $fillable = [
         'id_periksa',
-        'id_obat'
+        'id_obat',
+        'jumlah',
+        'harga_satuan',
     ];
+
+    protected function casts(): array
+    {
+        return ['jumlah' => 'integer', 'harga_satuan' => 'integer'];
+    }
 
     public function periksa()
     {

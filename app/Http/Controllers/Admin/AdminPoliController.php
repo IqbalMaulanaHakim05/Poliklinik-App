@@ -81,7 +81,11 @@ class AdminPoliController extends Controller
      */
     public function destroy(string $id)
     {
-        Poli::findOrFail($id)->delete();
+        $poli = Poli::findOrFail($id);
+        if ($poli->dokters()->exists()) {
+            return redirect()->route('polis.index')->with('error', 'Poli masih digunakan oleh dokter dan tidak dapat dihapus. Riwayat pasien tetap tersimpan.');
+        }
+        $poli->delete();
 
         return redirect()->route('polis.index')->with('success', 'Data poli berhasil dihapus.');
     }

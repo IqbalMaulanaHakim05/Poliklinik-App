@@ -70,31 +70,7 @@
                     <h3 class="font-bold text-slate-800">Obat yang Diresepkan</h3>
                 </div>
                 <div class="p-0">
-                    @if($periksa->detailPeriksas && $periksa->detailPeriksas->count() > 0)
-                    <table class="table table-zebra w-full">
-                        <thead class="bg-slate-100 text-slate-500 text-xs uppercase tracking-wider">
-                            <tr>
-                                <th class="px-6 py-4">#</th>
-                                <th class="px-6 py-4">Nama Obat</th>
-                                <th class="px-6 py-4">Harga</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($periksa->detailPeriksas as $index => $detail)
-                            <tr class="hover:bg-slate-50 transition">
-                                <td class="px-6 py-4 text-slate-500">{{ $index + 1 }}</td>
-                                <td class="px-6 py-4 font-semibold text-slate-800">{{ $detail->obat->nama_obat }}</td>
-                                <td class="px-6 py-4 text-slate-500">Rp {{ number_format($detail->obat->harga, 0, ',',
-                                    '.') }}</td>
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                    @else
-                    <div class="px-6 py-5 text-sm text-slate-400">
-                        Tidak ada obat yang diresepkan
-                    </div>
-                    @endif
+                    <x-resep-obat :details="$periksa->detailPeriksas" />
                 </div>
             </div>
         </div>

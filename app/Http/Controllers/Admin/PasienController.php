@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\DaftarPoli;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -35,9 +36,6 @@ class PasienController extends Controller
             'password' => ['required', 'string', 'min:8'],
         ]);
 
-        $lastPasien = User::query()->where('role', 'pasien')->orderByDesc('id')->first();
-        $nextNumber = $lastPasien ? $lastPasien->id + 1 : 1;
-        $data['no_rm'] = date('Ym').'-'.str_pad((string) $nextNumber, 3, '0', STR_PAD_LEFT);
         $data['role'] = 'pasien';
         $data['password'] = Hash::make($data['password']);
 
@@ -87,6 +85,10 @@ class PasienController extends Controller
     public function destroy(User $pasien)
     {
         abort_unless($pasien->role === 'pasien', 404);
+
+        if (DaftarPoli::query()->where('id_pasien', $pasien->id)->exists()) {
+            return redirect()->route('pasien.index')->with('error', 'Pasien sudah memiliki pendaftaran dan tidak dapat dihapus. Riwayat pasien tetap tersimpan.');
+        }
 
         $pasien->delete();
 

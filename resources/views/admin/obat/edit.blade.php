@@ -23,6 +23,11 @@
                 <input id="harga" type="number" name="harga" value="{{ old('harga', $obat->harga) }}" min="0" step="1" required class="input input-bordered w-full">
                 @error('harga') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
+            <div>
+                <label for="stok" class="mb-1 block text-sm font-semibold">Stok *</label>
+                <input id="stok" name="stok" type="number" value="{{ old('stok', $obat->stok) }}" min="0" max="1000000" step="1" required class="input input-bordered w-full">
+                @error('stok') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
             <div class="flex gap-3">
                 <button type="submit" class="btn border-0 bg-[#4338ca] text-white hover:bg-[#3730a3]">Simpan Perubahan</button>
                 <a href="{{ route('obat.index') }}" class="btn border-0 bg-slate-100 text-slate-600 hover:bg-slate-200">Batal</a>

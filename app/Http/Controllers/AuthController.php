@@ -57,16 +57,11 @@ class AuthController extends Controller
             'password' => 'required|string|min:6|confirmed',
         ]);
 
-        $lastPasien = User::where('role', 'pasien')->orderByDesc('id')->first();
-        $lastId = $lastPasien ? $lastPasien->id + 1 : 1;
-        $noRm = date('Ym').'-'.str_pad($lastId, 3, '0', STR_PAD_LEFT);
-
         User::create([
             'nama' => $request->nama,
             'alamat' => $request->alamat,
             'no_ktp' => $request->no_ktp,
             'no_hp' => $request->no_hp,
-            'no_rm' => $noRm,
             'role' => 'pasien',
             'email' => $request->email,
             'password' => Hash::make($request->password),

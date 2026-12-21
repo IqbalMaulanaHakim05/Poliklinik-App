@@ -27,15 +27,15 @@
                 {{-- Pilih Obat --}}
                 <div class="form-control mb-5">
                     <label class="label pb-1">
-                        <span class="text-sm font-semibold text-gray-700">Pilih Obat <span class="text-red-500">*</span></span>
+                        <span class="text-sm font-semibold text-gray-700">Pilih Obat (opsional)</span>
                     </label>
                     <select id="select-obat" class="select select-bordered w-full rounded-lg border-2 px-4">
                         <option value="">-- Pilih Obat --</option>
                         @foreach ($obats as $obat)
                             <option value="{{ $obat->id }}"
                                 data-nama="{{ $obat->nama_obat }}"
-                                data-harga="{{ $obat->harga }}">
-                                {{ $obat->nama_obat }} - Rp{{ number_format($obat->harga) }}
+                                data-harga="{{ $obat->harga }}" data-stok="{{ $obat->stok }}" @disabled($obat->stok < 1)>
+                                {{ $obat->nama_obat }} - Rp{{ number_format($obat->harga) }} (Stok: {{ $obat->stok }})
                             </option>
                         @endforeach
                     </select>
@@ -55,7 +55,7 @@
                 {{-- Total Harga --}}
                 <div class="form-control mb-5">
                     <label class="label pb-1">
-                        <span class="text-sm font-semibold text-gray-700">Total Harga</span>
+                        <span class="text-sm font-semibold text-gray-700">Total Biaya (termasuk jasa Rp 150.000)</span>
                     </label>
                     <div class="input input-bordered w-full rounded-lg flex items-center bg-slate-50 text-slate-700 font-bold" id="total-harga">
                         Rp 0
@@ -96,9 +96,10 @@
         const totalHargaEl = document.getElementById('total-harga');
 
         const previousIds = @json(old('obat_ids', []));
+        const previousQuantities = @json(old('jumlah_obat', []));
         let daftarObat = Array.from(selectObat.options)
             .filter(option => option.value && previousIds.map(String).includes(option.value))
-            .map(option => ({ id: option.value, nama: option.dataset.nama, harga: Number(option.dataset.harga) }));
+            .map(option => ({ id: option.value, nama: option.dataset.nama, harga: Number(option.dataset.harga), stok: Number(option.dataset.stok), jumlah: Number(previousQuantities[option.value] || 1) }));
 
         selectObat.addEventListener('change', () => {
             const selectedOption = selectObat.options[selectObat.selectedIndex];
@@ -106,9 +107,9 @@
             const nama = selectedOption.dataset.nama;
             const harga = parseInt(selectedOption.dataset.harga || 0);
 
-            if (!id || daftarObat.some(o => o.id == id)) return;
+            if (!id || selectedOption.disabled || daftarObat.some(o => o.id == id)) return;
 
-            daftarObat.push({ id, nama, harga });
+            daftarObat.push({ id, nama, harga, stok: Number(selectedOption.dataset.stok), jumlah: 1 });
             renderObat();
             selectObat.selectedIndex = 0;
         });
@@ -116,22 +117,36 @@
         function renderObat() {
             listObat.innerHTML = '';
             obatInputs.replaceChildren();
-            let total = 0;
+            let total = 150000;
 
             daftarObat.forEach((obat, index) => {
-                total += obat.harga;
+                total += obat.harga * obat.jumlah;
 
                 const item = document.createElement('li');
                 item.className = 'flex items-center justify-between px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-700';
                 const label = document.createElement('span');
-                label.textContent = `${obat.nama} — Rp ${obat.harga.toLocaleString('id-ID')}`;
+                label.textContent = `${obat.nama} — Rp ${obat.harga.toLocaleString('id-ID')} / unit (stok ${obat.stok})`;
+                const quantity = document.createElement('input');
+                quantity.type = 'number';
+                quantity.name = `jumlah_obat[${obat.id}]`;
+                quantity.min = '1';
+                quantity.max = String(obat.stok);
+                quantity.step = '1';
+                quantity.required = true;
+                quantity.value = obat.jumlah;
+                quantity.className = 'input input-bordered w-24';
+                quantity.setAttribute('aria-label', `Jumlah ${obat.nama}`);
+                quantity.addEventListener('input', () => {
+                    obat.jumlah = Number(quantity.value);
+                    totalHargaEl.textContent = `Rp ${(150000 + daftarObat.reduce((sum, item) => sum + item.harga * item.jumlah, 0)).toLocaleString('id-ID')}`;
+                });
                 const remove = document.createElement('button');
                 remove.type = 'button';
                 remove.className = 'btn btn-sm bg-red-500 hover:bg-red-600 text-white border-none rounded-lg px-3';
                 remove.textContent = 'Hapus';
                 remove.setAttribute('aria-label', `Hapus ${obat.nama}`);
                 remove.addEventListener('click', () => hapusObat(index));
-                item.append(label, remove);
+                item.append(label, quantity, remove);
                 listObat.appendChild(item);
                 const input = document.createElement('input');
                 input.type = 'hidden';

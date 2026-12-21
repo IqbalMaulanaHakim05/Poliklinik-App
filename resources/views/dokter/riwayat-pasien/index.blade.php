@@ -1,24 +1,28 @@
 <x-layouts.app title="Riwayat Pasien">
-    <h1 class="mb-6 text-xl font-bold text-slate-800">Riwayat Pasien</h1>
-    <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm">
-        <table class="table w-full">
-            <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
-                <tr><th>ID</th><th>Pasien</th><th>Keluhan</th><th>Tanggal Periksa</th><th class="text-right">Aksi</th></tr>
-            </thead>
-            <tbody class="text-sm text-slate-600">
-                @forelse ($riwayats as $periksa)
-                    <tr class="border-b border-slate-100 even:bg-slate-50 last:border-b-0">
-                        <td>{{ $periksa->id }}</td>
-                        <td class="font-semibold text-slate-800">{{ $periksa->daftarPoli->pasien->nama }}</td>
-                        <td>{{ $periksa->daftarPoli->keluhan ?: '-' }}</td>
-                        <td>{{ \Carbon\Carbon::parse($periksa->tgl_periksa)->format('d/m/Y H:i') }}</td>
-                        <td class="text-right"><a href="{{ route('riwayat-pasien.show', $periksa->id) }}" class="inline-flex items-center gap-2 rounded-lg bg-[#2d4499] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1e2d6b]"><i class="fas fa-eye" aria-hidden="true"></i> Detail</a></td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5" class="py-10 text-center text-slate-500">Belum ada riwayat pemeriksaan.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-    <div class="mt-4">{{ $riwayats->links() }}</div>
+    <x-table-header title="Riwayat Pasien" description="Lihat hasil pemeriksaan pasien yang Anda tangani.">
+    </x-table-header>
+
+    <x-data-table label="Riwayat Pasien">
+        <x-slot:head>
+            <tr>
+                <th scope="col" class="table-number">ID</th>
+                <th scope="col">Pasien</th>
+                <th scope="col">Keluhan</th>
+                <th scope="col">Tanggal Periksa</th>
+                <th scope="col" class="table-cell-actions">Aksi</th>
+            </tr>
+        </x-slot:head>
+        @forelse ($riwayats as $periksa)
+            <tr>
+                <td class="table-number">{{ $periksa->id }}</td>
+                <td class="table-primary">{{ $periksa->daftarPoli->pasien->nama }}</td>
+                <td class="table-description">{{ $periksa->daftarPoli->keluhan ?: '-' }}</td>
+                <td class="table-nowrap">{{ \Carbon\Carbon::parse($periksa->tgl_periksa)->format('d/m/Y H:i') }}</td>
+                <td class="table-cell-actions"><a href="{{ route('riwayat-pasien.show', $periksa->id) }}" class="table-action table-action-primary"><i class="fas fa-eye" aria-hidden="true"></i> Detail</a></td>
+            </tr>
+        @empty
+            <x-table-empty :columns="5" message="Belum ada riwayat pemeriksaan." />
+        @endforelse
+        <x-slot:footer>{{ $riwayats->links() }}</x-slot:footer>
+    </x-data-table>
 </x-layouts.app>

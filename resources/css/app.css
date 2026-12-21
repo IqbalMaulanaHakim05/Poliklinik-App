@@ -82,6 +82,211 @@ body {
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* Shared tables: admin, doctor, patient history, and prescription details. */
+@layer components {
+    .dashboard-hero {
+        @apply relative isolate overflow-hidden rounded-2xl bg-[#1e2d6b] p-6 text-white shadow-sm md:p-8;
+        background-image: linear-gradient(115deg, #1e2d6b, #2d4499);
+    }
+
+    .dashboard-hero-mark {
+        @apply pointer-events-none absolute -right-5 -bottom-12 hidden h-64 w-64 items-center justify-center rounded-full border-[32px] border-white/5 text-8xl text-white/10 md:flex;
+    }
+
+    .dashboard-hero-button {
+        @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#1e2d6b] transition-colors hover:bg-indigo-50;
+    }
+
+    .dashboard-hero-link {
+        @apply inline-flex min-h-10 items-center gap-2 px-2 py-2 text-sm font-medium text-indigo-100 hover:text-white;
+    }
+
+    .dashboard-stat,
+    .dashboard-panel {
+        @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm;
+    }
+
+    .dashboard-stat {
+        @apply transition-shadow hover:shadow-md;
+    }
+
+    .dashboard-section-heading {
+        @apply mb-4 flex flex-wrap items-center justify-between gap-3;
+    }
+
+    .dashboard-section-heading h2 {
+        @apply text-base font-bold text-slate-800;
+    }
+
+    .dashboard-section-heading p {
+        @apply mt-1 text-xs leading-relaxed text-slate-500;
+    }
+
+    .dashboard-section-heading > a {
+        @apply inline-flex items-center gap-2 text-xs font-semibold text-indigo-700;
+    }
+
+    .dashboard-shortcut {
+        @apply flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-indigo-200 hover:bg-indigo-50/40;
+    }
+
+    .dashboard-shortcut:focus-visible,
+    .dashboard-hero-button:focus-visible,
+    .dashboard-hero-link:focus-visible {
+        outline: 2px solid #818cf8;
+        outline-offset: 4px;
+    }
+
+    .table-page-header {
+        @apply mb-6 flex flex-wrap items-center justify-between gap-4;
+    }
+
+    .table-toolbar,
+    .table-export-actions {
+        @apply flex flex-wrap items-center gap-2;
+    }
+
+    .data-table-panel {
+        @apply overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm;
+    }
+
+    .data-table-panel-embedded {
+        @apply rounded-none border-0 shadow-none;
+    }
+
+    .data-table-scroll {
+        @apply w-full overflow-x-auto;
+    }
+
+    .data-table-scroll:focus-visible {
+        outline: 2px solid #4338ca;
+        outline-offset: -2px;
+    }
+
+    .data-table {
+        @apply w-full border-collapse text-left text-sm text-slate-600;
+    }
+
+    .data-table thead {
+        @apply bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500;
+    }
+
+    .data-table th,
+    .data-table td {
+        @apply px-4 py-4 align-middle;
+        overflow-wrap: anywhere;
+    }
+
+    .data-table th {
+        @apply whitespace-nowrap border-b border-slate-200 font-semibold;
+    }
+
+    .data-table tbody tr:not(:last-child) > td {
+        @apply border-b border-slate-100;
+    }
+
+    .data-table tbody tr {
+        @apply transition-colors hover:bg-slate-50;
+    }
+
+    .data-table .table-primary {
+        @apply min-w-24 font-semibold text-slate-800;
+    }
+
+    .data-table .table-number {
+        @apply whitespace-nowrap text-right tabular-nums;
+    }
+
+    .data-table .table-nowrap {
+        @apply whitespace-nowrap;
+    }
+
+    .data-table .table-description {
+        @apply min-w-32 max-w-80;
+    }
+
+    .data-table .table-cell-actions {
+        @apply whitespace-nowrap text-right;
+    }
+
+    .table-actions {
+        @apply flex items-center justify-end gap-2;
+    }
+
+    .table-action,
+    .table-button {
+        @apply inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-transparent font-semibold transition-colors;
+        text-decoration: none;
+    }
+
+    .table-action {
+        @apply min-h-8 px-3 py-2 text-xs;
+    }
+
+    .table-button {
+        @apply min-h-10 px-4 py-2 text-sm;
+    }
+
+    .table-action-primary,
+    .table-button-primary {
+        @apply bg-[#2d4499] text-white hover:bg-[#1e2d6b];
+    }
+
+    .table-action-edit {
+        @apply border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100;
+    }
+
+    .table-action-delete {
+        @apply border-red-200 bg-red-50 text-red-700 hover:bg-red-100;
+    }
+
+    .table-button-excel {
+        @apply border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100;
+    }
+
+    .table-button-pdf {
+        @apply border-red-200 bg-red-50 text-red-700 hover:bg-red-100;
+    }
+
+    .table-action:focus-visible,
+    .table-button:focus-visible {
+        outline: 2px solid #4338ca;
+        outline-offset: 3px;
+    }
+
+    .table-status {
+        @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold;
+    }
+
+    .table-status-success {
+        @apply bg-emerald-50 text-emerald-800;
+    }
+
+    .table-status-warning {
+        @apply bg-amber-50 text-amber-800;
+    }
+
+    .table-status-danger {
+        @apply bg-red-50 text-red-700;
+    }
+
+    .table-status-info {
+        @apply bg-indigo-50 text-indigo-800;
+    }
+
+    .data-table .table-empty {
+        @apply px-6 py-14 text-center text-sm text-slate-500;
+    }
+
+    .table-empty > i {
+        @apply mb-3 block text-3xl text-slate-300;
+    }
+
+    .data-table-footer {
+        @apply border-t border-slate-200 bg-white px-5 py-4;
+    }
+}
+
 @media (max-width: 1024px) {
     .sidebar-fixed {
         position: fixed;

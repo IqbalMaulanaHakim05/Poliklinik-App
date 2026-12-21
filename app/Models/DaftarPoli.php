@@ -11,9 +11,20 @@ class DaftarPoli extends Model
     protected $fillable = [
         'id_pasien',
         'id_jadwal',
+        'tanggal_kunjungan',
         'keluhan',
-        'no_antrian'
+        'no_antrian',
     ];
+
+    protected function casts(): array
+    {
+        return ['tanggal_kunjungan' => 'date'];
+    }
+
+    public function pemeriksaanTerakhir()
+    {
+        return $this->hasOne(Periksa::class, 'id_daftar_poli')->latestOfMany();
+    }
 
     public function pasien()
     {

@@ -57,7 +57,11 @@ class JadwalPeriksaController extends Controller
 
     public function destroy(string $jadwal_periksa)
     {
-        $this->findOwnSchedule($jadwal_periksa)->delete();
+        $jadwal = $this->findOwnSchedule($jadwal_periksa);
+        if ($jadwal->daftarPolis()->exists()) {
+            return redirect()->route('jadwal-periksa.index')->with('error', 'Jadwal sudah digunakan untuk pendaftaran dan tidak dapat dihapus. Riwayat pasien tetap tersimpan.');
+        }
+        $jadwal->delete();
 
         return redirect()->route('jadwal-periksa.index')->with('success', 'Jadwal periksa berhasil dihapus.');
     }

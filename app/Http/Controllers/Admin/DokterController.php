@@ -93,6 +93,10 @@ class DokterController extends Controller
     {
         abort_unless($dokter->role === 'dokter', 404);
 
+        if ($dokter->jadwalPeriksas()->exists()) {
+            return redirect()->route('dokter.index')->with('error', 'Dokter masih memiliki jadwal dan tidak dapat dihapus. Riwayat pasien tetap tersimpan.');
+        }
+
         $dokter->delete();
 
         return redirect()->route('dokter.index')->with('success', 'Data dokter berhasil dihapus.');

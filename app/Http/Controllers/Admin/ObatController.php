@@ -25,7 +25,8 @@ class ObatController extends Controller
         $data = $request->validate([
             'nama_obat' => ['required', 'string', 'max:255'],
             'kemasan' => ['nullable', 'string', 'max:35'],
-            'harga' => ['required', 'integer', 'min:0'],
+            'harga' => ['required', 'integer', 'min:0', 'max:100000000'],
+            'stok' => ['required', 'integer', 'min:0', 'max:1000000'],
         ]);
 
         Obat::create($data);
@@ -43,7 +44,8 @@ class ObatController extends Controller
         $data = $request->validate([
             'nama_obat' => ['required', 'string', 'max:255'],
             'kemasan' => ['nullable', 'string', 'max:35'],
-            'harga' => ['required', 'integer', 'min:0'],
+            'harga' => ['required', 'integer', 'min:0', 'max:100000000'],
+            'stok' => ['required', 'integer', 'min:0', 'max:1000000'],
         ]);
 
         $obat->update($data);
@@ -53,6 +55,10 @@ class ObatController extends Controller
 
     public function destroy(Obat $obat)
     {
+        if ($obat->detailPeriksas()->exists()) {
+            return back()->with('error', 'Obat yang sudah digunakan dalam resep tidak dapat dihapus.');
+        }
+
         $obat->delete();
 
         return redirect()->route('obat.index')->with('success', 'Data obat berhasil dihapus.');

@@ -26,14 +26,14 @@ class CrudObatJadwalTest extends TestCase
     {
         $this->actingAs($this->user('admin'));
         $this->get(route('obat.create'))->assertOk()->assertSee('Tambah Obat');
-        $this->post(route('obat.store'), ['nama_obat' => 'Paracetamol', 'kemasan' => 'Strip', 'harga' => 5000])
+        $this->post(route('obat.store'), ['nama_obat' => 'Paracetamol', 'kemasan' => 'Strip', 'harga' => 5000, 'stok' => 20])
             ->assertRedirect(route('obat.index'))->assertSessionHas('success');
         $obat = Obat::firstOrFail();
         $this->get(route('obat.index'))->assertOk()->assertSee('Paracetamol')->assertSee('Rp 5.000')->assertSee('Manajemen Obat');
         $this->get(route('obat.edit', $obat))->assertOk()->assertSee('Paracetamol');
-        $this->put(route('obat.update', $obat), ['nama_obat' => 'Vitamin C', 'kemasan' => null, 'harga' => 10000])
+        $this->put(route('obat.update', $obat), ['nama_obat' => 'Vitamin C', 'kemasan' => null, 'harga' => 10000, 'stok' => 30])
             ->assertRedirect(route('obat.index'));
-        $this->assertDatabaseHas('obat', ['id' => $obat->id, 'nama_obat' => 'Vitamin C', 'harga' => 10000]);
+        $this->assertDatabaseHas('obat', ['id' => $obat->id, 'nama_obat' => 'Vitamin C', 'harga' => 10000, 'stok' => 30]);
         $this->delete(route('obat.destroy', $obat))->assertRedirect(route('obat.index'));
         $this->assertDatabaseMissing('obat', ['id' => $obat->id]);
     }

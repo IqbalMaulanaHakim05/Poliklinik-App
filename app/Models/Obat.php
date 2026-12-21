@@ -12,7 +12,13 @@ class Obat extends Model
         'nama_obat',
         'kemasan',
         'harga',
+        'stok',
     ];
+
+    protected function casts(): array
+    {
+        return ['harga' => 'integer', 'stok' => 'integer'];
+    }
 
     public function detailPeriksas()
     {

@@ -34,6 +34,27 @@ class AuthenticationTest extends TestCase
         $this->assertDatabaseCount('users', 0);
     }
 
+    public function test_patient_medical_record_numbers_are_generated_and_legacy_blanks_are_repaired(): void
+    {
+        $patient = User::create(['nama' => 'Pasien', 'email' => 'patient@example.test', 'password' => 'password123', 'role' => 'pasien']);
+        $this->assertNotEmpty($patient->fresh()->no_rm);
+
+        // Simulate an account created by the old seeder without a medical record number.
+        User::query()->whereKey($patient->id)->update(['no_rm' => null]);
+        $this->actingAs($patient->fresh())->get(route('pasien.daftar'))->assertOk();
+        $number = $patient->fresh()->no_rm;
+        $this->assertNotEmpty($number);
+        $this->get(route('pasien.daftar'))->assertOk()->assertSee($number);
+        $this->assertSame($number, $patient->fresh()->no_rm);
+
+        $existing = User::create(['nama' => 'Pasien Lama', 'email' => 'existing@example.test', 'password' => 'password123', 'role' => 'pasien', 'no_rm' => '202601-099']);
+        $this->actingAs($existing)->get(route('pasien.daftar'))->assertOk()->assertSee('202601-099');
+        $this->assertSame('202601-099', $existing->fresh()->no_rm);
+
+        $doctor = User::create(['nama' => 'Dokter', 'email' => 'doctor@example.test', 'password' => 'password123', 'role' => 'dokter']);
+        $this->assertNull($doctor->fresh()->no_rm);
+    }
+
     public function test_registration_rejects_duplicate_email_and_identity(): void
     {
         $this->post('/register', $this->registrationData());

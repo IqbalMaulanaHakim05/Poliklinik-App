@@ -80,12 +80,21 @@
                             </select>
                         </div>
 
+                        <div class="mb-4">
+                            <label for="tanggal_kunjungan" class="font-semibold block mb-1">Tanggal Kunjungan</label>
+                            <input id="tanggal_kunjungan" name="tanggal_kunjungan" type="date" required
+                                min="{{ today()->toDateString() }}" value="{{ old('tanggal_kunjungan') }}"
+                                class="w-full border border-slate-300 rounded-lg p-2" aria-describedby="tanggal-help">
+                            <p id="tanggal-help" class="mt-1 text-sm text-slate-500">Pilih tanggal sesuai hari praktik pada jadwal dokter.</p>
+                            @error('tanggal_kunjungan') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                        </div>
+
                         {{-- Keluhan --}}
                         <div class="mb-6">
-                            <label class="font-semibold block mb-1">
-                                Keluhan
+                            <label for="keluhan" class="font-semibold block mb-1">
+                                Keluhan (wajib diisi)
                             </label>
-                            <textarea name="keluhan" rows="3" class="w-full border border-slate-300 rounded-lg p-2"
+                            <textarea id="keluhan" name="keluhan" rows="3" required class="w-full border border-slate-300 rounded-lg p-2"
                                 placeholder="Tulis keluhan anda...">{{ old('keluhan') }}</textarea>
                         </div>
 
